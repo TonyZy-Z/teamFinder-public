@@ -4,8 +4,11 @@ import { useState } from 'react';
 import { login } from './api';
 import { saveAccessToken } from './token-storage'
 import { getCurrentUser } from './session'
+import { useAppDispatch } from '@/store/hooks'
+import { signedIn } from './auth-slice'
 // Display Login screen
 export default function LoginScreen() {
+  const dispatch = useAppDispatch();
   // Remember what the user types
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -34,6 +37,9 @@ export default function LoginScreen() {
       await saveAccessToken(result.access_token);
 
       const user = await getCurrentUser();
+
+      // Share the backend-verified user with the rest of the app
+      dispatch(signedIn(user));
 
       setPassword('');
       setSuccess(`Signed in as ${user.username}.`)

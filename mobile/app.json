@@ -8,7 +8,8 @@
     "scheme": "mobile",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/expo.icon",
+      "bundleIdentifier": "com.tonyzhou.teamfinder"
     },
     "android": {
       "adaptiveIcon": {
@@ -33,7 +34,14 @@
           "imageWidth": 76
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      "@livekit/react-native-expo-plugin",
+      [
+        "@config-plugins/react-native-webrtc",
+        {
+          "microphonePermission": "Allow TeamFinder to use your microphone for voice chat."
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

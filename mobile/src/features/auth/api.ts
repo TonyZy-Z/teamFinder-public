@@ -1,4 +1,4 @@
-import { API_BASE_URL } from '@/lib/api'
+import { API_BASE_URL, ApiError } from '@/lib/api'
 
 // Describe the successful response from our Go login endpoint
 export type LoginResponse = {
@@ -30,7 +30,10 @@ export async function login(
 
     if (!response.ok) {
         const message = await response.text();
-        throw new Error(message.trim() || 'Unable to sign in');
+        throw new ApiError(
+            response.status,
+            message.trim() || 'Unable to sign in'
+        );
     }
 
     return response.json();
@@ -49,7 +52,10 @@ export async function getProfile(
 
     if (!response.ok) {
         const message = await response.text();
-        throw new Error(message.trim() || 'Unable to retrieve profile');
+        throw new ApiError(
+            response.status,
+            message.trim() || 'Unable to retrieve profile'
+        )
     }
 
     return response.json();
