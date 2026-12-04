@@ -1,6 +1,6 @@
 
 import { useState } from 'react';
-import { Button, Text, View } from 'react-native';
+import { Button, Text, View, StyleSheet } from 'react-native';
 import {
     useConnectionState,
     useLocalParticipant,
@@ -45,8 +45,8 @@ export default function VoiceControls({
     }
 
     return (
-        <View>
-            <Text>
+        <View style={styles.container}>
+            <Text style={styles.status}>
                 Microphone: {isMicrophoneEnabled ? 'On' : 'Off'}
             </Text>
 
@@ -72,3 +72,18 @@ export default function VoiceControls({
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    container: {
+        padding: 16,
+        gap: 12,
+        borderRadius: 8,
+        backgroundColor: '#ffffff',
+    },
+    status: {
+        fontSize: 16,
+        fontWeight: '600',
+        textAlign: 'center',
+        color: '#111827'
+    },
+});

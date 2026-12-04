@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Button, Text, View } from 'react-native';
+import { Button, Text, View, StyleSheet } from 'react-native';
 
 type MatchFoundProps = {
     deadline: number;
@@ -35,13 +35,15 @@ export default function MatchFound({
     const secondsRemaining = Math.max(0, Math.ceil((deadline - now) / 1000),);
     
     return (
-        <View>
-            <Text>Match found!</Text>
-            <Text>Time to join: {secondsRemaining}s</Text>
-
-            {hasConfirmed && (
-                <Text>Wait for your teammate to confirm...</Text>
-            )}
+        <View style={styles.container}>
+            <Text style={styles.heading}>Match found!</Text>
+            <Text style={styles.countdown}>{secondsRemaining}s</Text>
+            <Text style={styles.instruction}>
+                {hasConfirmed
+                    ? 'Waiting for your teammate...'
+                    : 'Confirm before time runs out'
+                }
+            </Text>
 
             {secondsRemaining === 0 && (
                 <Text>Waiting for the backend to update the match...</Text>
@@ -50,19 +52,49 @@ export default function MatchFound({
             {error !== '' &&(
                 <Text accessibilityRole="alert">{error}</Text>
             )}
-
-            <Button
-                title={
-                    hasConfirmed ? 'Joined' : isConfirming ? 'Joining' : 'Join'
-                }
-                onPress={onJoin}
-                disabled={
-                    hasConfirmed ||
-                    isConfirming ||
-                    !isConnected ||
-                    secondsRemaining === 0
-                }
-            />
+            {!hasConfirmed && (
+                <Button
+                    title={
+                        isConfirming ? 'Joining...' : 'Join'
+                    }
+                    onPress={onJoin}
+                    disabled={
+                        isConfirming ||
+                        !isConnected ||
+                        secondsRemaining === 0
+                    }
+                />
+            )}
         </View>
     );
 }
+
+const styles = StyleSheet.create({
+    heading: {
+        fontSize: 24,
+        fontWeight: '700',
+        color: '#111827',
+        textAlign: 'center',
+    },
+    container: {
+        width: '100%',
+        maxWidth: 360,
+        padding: 20,
+        gap: 12,
+        marginVertical: 16,
+        borderRadius: 12,
+        backgroundColor: '#f0fdf4',
+        alignItems:'center',
+    },
+    countdown: {
+        fontSize: 40,
+        fontWeight: '700',
+        color: '#166534',
+        textAlign: 'center',
+    },
+    instruction: {
+        fontSize: 14,
+        color: '#4b5563',
+        textAlign: 'center'
+    }
+});

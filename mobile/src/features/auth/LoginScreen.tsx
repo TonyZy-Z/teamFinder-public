@@ -6,6 +6,7 @@ import { saveAccessToken } from './token-storage'
 import { getCurrentUser } from './session'
 import { useAppDispatch } from '@/store/hooks'
 import { signedIn } from './auth-slice'
+import { Link } from 'expo-router';
 // Display Login screen
 export default function LoginScreen() {
   const dispatch = useAppDispatch();
@@ -109,6 +110,16 @@ export default function LoginScreen() {
           {isSubmitting ? 'Signing in...' : 'Sign in'}
         </Text>
       </Pressable>
+
+      <Link href="/signup" asChild>
+        <Pressable
+          accessibilityRole="link"
+          disabled={isSubmitting}
+        >
+          <Text style={styles.signupLink}>Create an account</Text>
+        </Pressable>
+      </Link>
+
     </SafeAreaView>
   );
 }
@@ -164,5 +175,11 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 16,
     fontWeight: '600'
-  }
+  },
+  signupLink: {
+    marginTop: 20,
+    fontSize: 16,
+    color: '#2563eb',
+    textAlign: 'center',
+  },
 });

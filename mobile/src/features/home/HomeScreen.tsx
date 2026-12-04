@@ -6,6 +6,7 @@ import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { signedOut } from '@/features/auth/auth-slice';
 import GamePicker from '@/features/games/GamePicker';
 import type { Game } from '@/features/games/api'
+import { useGames } from '@/features/games/use-games';
 import { useMatchmakingSocket } from '@/features/matchmaking/use-matchmaking-socket';
 import { getAccessToken } from '@/features/auth/token-storage';
 import { 
@@ -16,6 +17,7 @@ import {
 import { matchmakingStateReceived } from '@/features/matchmaking/matchmaking-slice';
 import MatchFound from '@/features/matchmaking/MatchFound';
 import VoiceSession from '@/features/voice/VoiceSession';
+import SearchingPanel from '@/features/matchmaking/SearchingPanel';
 
 export default function HomeScreen() {
     // subscribe to the current user's name in shared auth state
@@ -42,6 +44,14 @@ export default function HomeScreen() {
     const matchmaking = useAppSelector(
         (state) => state.matchmaking.current,
     );
+
+    // Pull gamelist from server
+    // Check whether the backend says the user is searching
+    // If so, use .find() to return the first game object whose ID matches matchmaking.game_id
+    const { data: games } = useGames();
+    const searchingGame = matchmaking?.status === 'searching'
+        ? games?.find((game) => game.id === matchmaking.game_id)
+        : undefined;
     const [isJoining, setIsJoining] = useState(false);
     const [queueError, setQueueError] = useState('');
     const [isCanceling, setIsCanceling] = useState(false);
@@ -54,6 +64,15 @@ export default function HomeScreen() {
         matchId: string;
         message: string;
     } | null>(null);
+
+    // Check if we should disable game selection when user's matchmaking state is not idle
+    const isGameSelectionDisabled = 
+        !isConnected ||
+        matchmaking?.status !== 'idle' ||
+        isJoining ||
+        isCanceling ||
+        isConfirming ||
+        isSigningOut;
 
     // Confirm this match and remember the user's successful acknowledgment.
     async function handleConfirmMatch() {
@@ -199,9 +218,11 @@ export default function HomeScreen() {
             <Text style={styles.description}>
                 Find your next teammate
             </Text>
-            <GamePicker 
+
+            <GamePicker
                 selectedGameId={selectedGame?.id ?? null}
                 onSelect={setSelectedGame}
+                disabled={isGameSelectionDisabled}
             />
             {/*Show loading before displaying the latest backend state*/}
             {isLoadingMatchmaking ? (
@@ -218,7 +239,7 @@ export default function HomeScreen() {
                         onPress={retryMatchmaking}
                     />
                 </>
-            ) : matchmaking !== null ? (
+            ) : matchmaking !== null && matchmaking.status !== 'searching'? (
                 <Text style={styles.description}>
                     Matchmaking status: {matchmaking.status}
                 </Text>
@@ -251,7 +272,7 @@ export default function HomeScreen() {
             )}
 
             {/*Show erros from the queue entry request */}
-            {queueError !== '' && (
+            {queueError !== '' && matchmaking?.status !== 'searching' && (
                 <Text style={styles.description} accessibilityRole="alert">
                     {queueError}
                 </Text>
@@ -272,18 +293,18 @@ export default function HomeScreen() {
                 }
             />
 
-            {/*Offer cancellation while the backend reports an active search */}
             {matchmaking?.status === 'searching' && (
-                <Button
-                    title={isCanceling ? 'Canceling...' : 'Cancel Search'}
-                    onPress={handleCancelMatching}
+                <SearchingPanel
+                    gameName={searchingGame?.name ?? 'Game details unavailable'}
+                    isCanceling={isCanceling}
                     disabled={
-                        isCanceling ||
+                        !isConnected ||
                         isJoining ||
                         isSigningOut ||
-                        isLoadingMatchmaking ||
                         matchmakingError !== ''
                     }
+                    error={queueError}
+                    onCancel={handleCancelMatching}
                 />
             )}
 

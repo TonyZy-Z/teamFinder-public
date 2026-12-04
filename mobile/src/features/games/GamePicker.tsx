@@ -4,19 +4,21 @@ import {
     StyleSheet,
     Text,
     View,
-    Pressable,
 } from 'react-native';
 
 import { useGames } from './use-games';
 import type { Game } from './api';
+import GameCard from './GameCard';
 
 type GamePickerProps = {
     selectedGameId: string | null;
-    onSelect: (game: Game) => void
+    disabled: boolean;
+    onSelect: (game: Game) => void;
 }
 
 export default function GamePicker({
     selectedGameId,
+    disabled,
     onSelect,
 }: GamePickerProps) {
     const { data: games, isPending, isFetching, error, refetch } = useGames();
@@ -47,21 +49,15 @@ export default function GamePicker({
     return (
         <View style={styles.container}>
             <Text style={styles.heading}>Choose a game</Text>
-
-            {games?.map((game) => (
-                <Pressable
-                    key={game.id}
-                    accessibilityRole="radio"
-                    accessibilityState={{ checked: selectedGameId === game.id}}
-                    onPress={() => onSelect(game)}
-                    style={[
-                        styles.option,
-                        selectedGameId === game.id && styles.selectedOption,
-                    ]}
-                >
-                    <Text style={styles.game}>{game.name}</Text>
-                </Pressable>
-            ))}
+                {games?.map((game) => (
+                    <GameCard
+                        key={game.id}
+                        game={game}
+                        disabled={disabled}
+                        selected={selectedGameId === game.id}
+                        onSelect={onSelect}
+                    />
+                ))}
         </View>
     );
 }
@@ -78,18 +74,4 @@ const styles = StyleSheet.create({
         fontWeight: '600',
         color: '#111827',
     },
-    game: {
-        fontSize: 16,
-        color: '#111827'
-    },
-    option: {
-        padding: 14,
-        borderWidth: 1,
-        borderColor: '#d1d5db',
-        borderRadius: 8,
-    },
-    selectedOption: {
-        borderColor: '#2563eb',
-        backgroundColor: '#dbeafe',
-    }
 });

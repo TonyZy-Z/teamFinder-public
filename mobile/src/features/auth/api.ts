@@ -15,6 +15,13 @@ export type UserProfile = {
     created_at: string;
 };
 
+// Describe signup input
+export type SignupInput = {
+    email: string;
+    username: string;
+    password: string;
+}
+
 // Send credentials to the backend and returns its login response
 export async function login(
     email: string,
@@ -56,6 +63,30 @@ export async function getProfile(
             response.status,
             message.trim() || 'Unable to retrieve profile'
         )
+    }
+
+    return response.json();
+}
+
+export async function signup(
+    input: SignupInput,
+): Promise<UserProfile> {
+    const response = await fetch(`${API_BASE_URL}/auth/signup`,{
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(input)
+    });
+
+    // Handle unsuccessful HTTP responses
+    if (!response.ok) {
+        const message = await response.text();
+
+        throw new ApiError(
+            response.status,
+            message.trim() || 'Unable to create account',
+        );
     }
 
     return response.json();

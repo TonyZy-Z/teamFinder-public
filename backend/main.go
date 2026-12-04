@@ -7,15 +7,19 @@ import (
 	"github.com/joho/godotenv"
 	"github.com/redis/go-redis/v9"
 	"log"
+	"net"
+	"net/mail"
 	"net/http"
 	"os"
 	"os/signal"
 	"syscall"
 	"time"
+	"encoding/hex"
 
 	"github.com/TonyZy-Z/teamFinder/backend/internal/auth"
 	"github.com/TonyZy-Z/teamFinder/backend/internal/matchmaking"
 	"github.com/TonyZy-Z/teamFinder/backend/internal/realtime"
+	"github.com/TonyZy-Z/teamFinder/backend/internal/passwordreset"
 	lksdk "github.com/livekit/server-sdk-go/v2"
 )
 
@@ -35,6 +39,31 @@ func main() {
 	jwtSecret := os.Getenv("JWT_SECRET")
 	if len(jwtSecret) < 64 {
 		log.Fatal("JWT_SECRET must contain at least 64 characters")
+	}
+
+	// Decode and validate passwordreset secret
+	resetCodeKey, err := hex.DecodeString(
+		os.Getenv("PASSWORD_RESET_HMAC_KEY"),
+	)
+
+	if err != nil || len(resetCodeKey) != 32 {
+		log.Fatal("PASSWORD_RESET_HMAC_KEY must encode exactly 32 bytes as hexadecimal")
+	}
+
+	// Startup configuration for reset email delivery
+	smtpAddress := os.Getenv("SMTP_ADDR")
+	smtpFrom := os.Getenv("SMTP_FROM")
+
+	if smtpAddress == "" || smtpFrom == "" {
+		log.Fatal("SMTP_ADDR and SMTP_FROM are required")
+	}
+
+	if _, _, err := net.SplitHostPort(smtpAddress); err != nil {
+		log.Fatal("SMTP_ADDR must use host:port format")
+	}
+
+	if _, err := mail.ParseAddress(smtpFrom); err != nil {
+		log.Fatal("SMTP_FROM must be a valid email address")
 	}
 
 	// Load the LiveKit project settings from the environment
@@ -78,6 +107,18 @@ func main() {
 	}
 
 	log.Println("Connected to PostgreSQL")
+
+	// Construct reset sender and service
+	resetSender := passwordreset.NewSMTPSender(
+		smtpAddress,
+		smtpFrom,
+	)
+
+	resetService := passwordreset.NewService(
+		pool,
+		resetCodeKey,
+		resetSender,
+	)
 
 	/**
 	Redis client startup begins
@@ -214,6 +255,21 @@ func main() {
 		)),
 	)
 
+	/**
+	Passwordreset verification code request handler
+	**/
+	mux.HandleFunc(
+		"POST /auth/password-reset/request",
+		newPasswordResetRequestHandler(resetService),
+	)
+
+	/**
+	Password reset code verification handler
+	**/
+	mux.HandleFunc(
+		"POST /auth/password-reset/verify",
+		newPasswordResetVerifyHandler(resetService),
+	)
 	/**
 	Handlers registration ends
 	**/
