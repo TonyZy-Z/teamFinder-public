@@ -120,6 +120,15 @@ export default function LoginScreen() {
         </Pressable>
       </Link>
 
+      <Link href="/password-reset" asChild>
+        <Pressable
+          accessibilityRole="link"
+          disabled={isSubmitting}
+        >
+          <Text style={styles.signupLink}>Forgot password?</Text>
+        </Pressable>
+      </Link>
+
     </SafeAreaView>
   );
 }

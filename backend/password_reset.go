@@ -23,6 +23,12 @@ type passwordResetVerifyRequest struct {
 	Code string `json:"code"`
 }
 
+// Client's input for passwordreset after vericiation code is confirmed valid
+type passwordResetCompleteRequest struct {
+	ResetToken string `json:"reset_token"`
+	NewPassword string `json:"new_password"`
+}
+
 // Handle client's request to send passwordreset email to associated email
 func newPasswordResetRequestHandler(
 	service *passwordreset.Service,
@@ -162,5 +168,65 @@ func newPasswordResetVerifyHandler(
 		}); err != nil {
 				log.Printf("Password reset verification response failed: %v", err)
 		}
+	}
+}
+
+// Handler for client's request to reset password with reset token and new password
+func newPasswordResetCompleteHandler(
+	service *passwordreset.Service,
+) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		r.Body = http.MaxBytesReader(w, r.Body, 4096)
+		defer r.Body.Close()
+
+		var input passwordResetCompleteRequest
+		decoder := json.NewDecoder(r.Body)
+		decoder.DisallowUnknownFields()
+
+		if err := decoder.Decode(&input); err != nil {
+			http.Error(
+				w,
+				"Invalid password reset request",
+				http.StatusBadRequest,
+			)
+			return
+		}
+
+		// Call Redeem and translate its result into an HTTP response
+		w.Header().Set("Cache-Control", "no-store")
+
+		ctx, cancel := context.WithTimeout(r.Context(), 10*time.Second)
+		defer cancel()
+
+		err := service.Redeem(ctx, input.ResetToken, input.NewPassword)
+
+		if errors.Is(err, passwordreset.ErrInvalidPassword) {
+			http.Error(
+				w,
+				"Password must be 8–14 characters",
+				http.StatusBadRequest,
+			)
+			return
+		}
+		if errors.Is(err, passwordreset.ErrInvalidResetToken) {
+			http.Error(
+				w,
+				"Invalid or expired reset token",
+				http.StatusBadRequest,
+			)
+			return
+		}
+		if err != nil {
+			log.Printf("Password reset completion failed: %v", err)
+			http.Error(
+				w,
+				"Unable to reset password",
+				http.StatusInternalServerError,
+			)
+			return
+		}
+
+		w.WriteHeader(http.StatusNoContent)
+
 	}
 }

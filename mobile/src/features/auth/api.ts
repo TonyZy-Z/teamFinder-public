@@ -22,6 +22,17 @@ export type SignupInput = {
     password: string;
 }
 
+// Desribes API response for the intial passwordreset request 
+export type PasswordResetRequestResponse = {
+    challenge_id: string;
+    message: string;
+};
+
+// Describe API response for verification code verification for passwordreset
+export type PasswordResetVerifyResponse = {
+    reset_token: string;
+};
+
 // Send credentials to the backend and returns its login response
 export async function login(
     email: string,
@@ -90,4 +101,91 @@ export async function signup(
     }
 
     return response.json();
+}
+
+// Passwordreset: request an emailed code for passwordreset
+export async function requestPasswordReset(
+	email: string,
+): Promise<PasswordResetRequestResponse> {
+	const response = await fetch(
+        `${API_BASE_URL}/auth/password-reset/request`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({email}),
+        },
+    );
+    if (!response.ok) {
+        const message = await response.text();
+
+        throw new ApiError(
+            response.status,
+            message.trim() || 'Unable to request a reset code',
+        );
+    }
+
+    return response.json(); 
+}
+
+// API function that submits the challenge ID and emailed code
+export async function verifyPasswordResetCode(
+    challengeId: string,
+    code: string,
+): Promise<PasswordResetVerifyResponse> {
+    const response = await fetch(
+        `${API_BASE_URL}/auth/password-reset/verify`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                challenge_id: challengeId,
+                code: code,
+            }),
+        },
+    );
+
+    if (!response.ok) {
+        const message = await response.text();
+
+        throw new ApiError(
+            response.status,
+            message.trim() || 'Unable to verify reset code',
+        );
+    }
+
+    return response.json();
+}
+
+
+// API function that submits the reset token and new password
+export async function completePasswordReset(
+    resetToken: string,
+    newPassword: string,
+): Promise<void> {
+    const response = await fetch(
+        `${API_BASE_URL}/auth/password-reset/complete`,
+        {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+                reset_token: resetToken,
+                new_password: newPassword,
+            }),
+        },
+    );
+
+    if (!response.ok) {
+        const message = await response.text();
+
+        throw new ApiError(
+            response.status,
+            message.trim() || 'Unable to reset password',
+        );
+    }
 }

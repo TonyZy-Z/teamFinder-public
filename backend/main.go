@@ -257,6 +257,7 @@ func main() {
 
 	/**
 	Passwordreset verification code request handler
+	Initial email code request
 	**/
 	mux.HandleFunc(
 		"POST /auth/password-reset/request",
@@ -270,6 +271,17 @@ func main() {
 		"POST /auth/password-reset/verify",
 		newPasswordResetVerifyHandler(resetService),
 	)
+
+	/**
+	Password reset with reset token handler
+	Keep it outside authentication middleware.
+	The reset token authorizes this operation.
+	**/
+	mux.HandleFunc(
+		"POST /auth/password-reset/complete",
+		newPasswordResetCompleteHandler(resetService),
+	)
+
 	/**
 	Handlers registration ends
 	**/

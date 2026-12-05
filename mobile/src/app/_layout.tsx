@@ -29,6 +29,10 @@ export default function TabLayout() {
               name="signup"
               options={{ title: 'Create account' }}
             />
+            <Stack.Screen
+              name="password-reset"
+              options={{ title: 'Reset password' }}
+            />
           </Stack>
         </ThemeProvider>
       </QueryClientProvider>

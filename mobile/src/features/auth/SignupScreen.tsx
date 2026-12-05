@@ -41,9 +41,9 @@ export default function SignupScreen(){
         // Similar validation on password as well
         const passwordLength = Array.from(password).length;
 
-        if (passwordLength < 15 || passwordLength > 128)
+        if (passwordLength < 8 || passwordLength > 14)
         {
-            setError('Password must be 15-128 characters');
+            setError('Password must be 8-14 characters');
             return;
         }
 
@@ -131,7 +131,7 @@ export default function SignupScreen(){
                 autoComplete="new-password"
                 editable={!isSubmitting}
             />
-            <Text>Use 15-128 characters.</Text>
+            <Text>Use 8-14 characters.</Text>
 
             {error !== '' && (
                 <Text style={styles.error} accessibilityRole="alert">

@@ -61,7 +61,7 @@ func newSignupHandler(pool *pgxpool.Pool) http.HandlerFunc {
 
 		/**
 			Username: 3–30 Unicode characters.
-			Password: 15–128 Unicode characters.
+			Password: 8–14 Unicode characters.
 		**/
 		usernameLength := utf8.RuneCountInString(input.Username)
 		if usernameLength < 3 || usernameLength > 30 {
@@ -70,8 +70,8 @@ func newSignupHandler(pool *pgxpool.Pool) http.HandlerFunc {
 		}
 
 		passwordLength := utf8.RuneCountInString(input.Password)
-		if passwordLength < 15 || passwordLength > 128 {
-			http.Error(w, "Password must be 15–128 characters", http.StatusBadRequest)
+		if passwordLength < 8 || passwordLength > 14 {
+			http.Error(w, "Password must be 8–14 characters", http.StatusBadRequest)
 			return
 		}
 
