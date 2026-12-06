@@ -1,1 +1,5 @@
-export { default } from '@/components/app-tabs';
+import { Slot } from 'expo-router';
+
+export default function HomeLayout() {
+    return <Slot />;
+}

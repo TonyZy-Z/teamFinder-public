@@ -1,6 +1,5 @@
 import {
     ActivityIndicator,
-    Button,
     StyleSheet,
     Text,
     View,
@@ -9,6 +8,8 @@ import {
 import { useGames } from './use-games';
 import type { Game } from './api';
 import GameCard from './GameCard';
+import { appTheme } from '@/constants/app-themes';
+import AppButton from '@/components/ui/AppButton';
 
 type GamePickerProps = {
     selectedGameId: string | null;
@@ -26,8 +27,8 @@ export default function GamePicker({
     if (isPending) {
         return(
             <View style={styles.container}>
-                <ActivityIndicator />
-                <Text>Loading games...</Text>
+                <ActivityIndicator color={appTheme.colors.accent}/>
+                <Text style={styles.description}>Loading games...</Text>
             </View>
         );
     }
@@ -35,8 +36,8 @@ export default function GamePicker({
     if (error) {
         return (
             <View style={styles.container}>
-                <Text accessibilityRole="alert">{error.message}</Text>
-                <Button 
+                <Text style={styles.error} accessibilityRole="alert">{error.message}</Text>
+                <AppButton 
                     title="Retry"
                     disabled={isFetching}
                     onPress={() => {
@@ -48,16 +49,15 @@ export default function GamePicker({
     }
     return (
         <View style={styles.container}>
-            <Text style={styles.heading}>Choose a game</Text>
-                {games?.map((game) => (
-                    <GameCard
-                        key={game.id}
-                        game={game}
-                        disabled={disabled}
-                        selected={selectedGameId === game.id}
-                        onSelect={onSelect}
-                    />
-                ))}
+            {games?.map((game) => (
+                <GameCard
+                    key={game.id}
+                    game={game}
+                    disabled={disabled}
+                    selected={selectedGameId === game.id}
+                    onSelect={onSelect}
+                />
+            ))}
         </View>
     );
 }
@@ -69,9 +69,15 @@ const styles = StyleSheet.create({
         marginVertical: 24,
         gap: 12,
     },
-    heading: {
-        fontSize: 20,
-        fontWeight: '600',
-        color: '#111827',
+    description: {
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.body,
+        color: appTheme.colors.textMuted,
     },
+    error: {
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.caption,
+        color: appTheme.colors.error,
+    },
+
 });

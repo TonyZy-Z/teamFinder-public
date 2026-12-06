@@ -1,4 +1,7 @@
-import { Text, View, Button, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
+import AppButton from '@/components/ui/AppButton';
+import { appTheme } from '@/constants/app-themes';
+
 type SearchingPanelProps = {
     gameName: string;
     isCanceling: boolean;
@@ -16,12 +19,14 @@ export default function SearchingPanel({
 }: SearchingPanelProps) {
     return (
         <View style={styles.container}>
-            <Text>Finding your teammate...</Text>
-            <Text>{gameName}</Text>
+            <Text style={styles.heading}>
+                Finding your teammate...
+            </Text>
+            <Text style={styles.description}>{gameName}</Text>
             {error !== '' && (
-                <Text accessibilityRole='alert'>{error}</Text>
+                <Text style={styles.error} accessibilityRole='alert'>{error}</Text>
             )}
-            <Button
+            <AppButton
                 title={isCanceling ? 'Canceling...' : 'Cancel Search'}
                 onPress={onCancel}
                 disabled={disabled || isCanceling}
@@ -34,11 +39,30 @@ const styles = StyleSheet.create({
     container: {
         width: '100%',
         maxWidth: 360,
-        padding: 20,
-        alignItems: 'center',
-        marginVertical: 16,
-        gap: 12,
-        borderRadius: 12,
-        backgroundColor: '#eff6ff'
+        padding: appTheme.spacing.md,
+        marginVertical: appTheme.spacing.md,
+        gap: appTheme.spacing.md,
+        borderWidth: 1,
+        borderColor: appTheme.colors.border,
+        borderRadius: appTheme.radius.panel,
+        backgroundColor: appTheme.colors.surface,
     },
-})
+    heading: {
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.body,
+        fontWeight: '600',
+        textAlign: 'center',
+        color: appTheme.colors.text,
+    },
+    description: {
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.body,
+        textAlign: 'center',
+        color: appTheme.colors.textMuted,
+    },
+    error: {
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.caption,
+        color: appTheme.colors.error,
+    },
+});

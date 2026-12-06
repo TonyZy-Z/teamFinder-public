@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Button, Text, View, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 import { LiveKitRoom } from '@livekit/react-native';
 import { getAccessToken } from '@/features/auth/token-storage';
 import { leaveMatch } from './api';
 import VoiceControls from './VoiceControls';
 import { useVoiceAuthorization } from './use-voice-authorization';
+import AppButton from '@/components/ui/AppButton';
+import { appTheme } from '@/constants/app-themes';
 
 type VoiceSessionProps = {
     matchId: string;
@@ -55,15 +57,15 @@ export default function VoiceSession({
             <Text style={styles.heading}>Voice session</Text>
             {error !== '' ? (
                 <View>
-                    <Text accessibilityRole="alert">{error}</Text>
-                    <Button
+                    <Text style={styles.error} accessibilityRole="alert">{error}</Text>
+                    <AppButton
                         title="Retry voice authorization"
                         onPress={retry}
                         disabled={isLeaving}
                     />
                 </View>
             ) : authorization === null ? (
-                <Text>Authorizing voice access...</Text>
+                <Text style={styles.status}>Authorizing voice access...</Text>
             ) : (
                 <LiveKitRoom
                     serverUrl={authorization.server_url}
@@ -96,7 +98,7 @@ export default function VoiceSession({
                         </Text>
 
                         {roomError !== '' && (
-                            <Text accessibilityRole="alert">{roomError}</Text>
+                            <Text style={styles.error} accessibilityRole="alert">{roomError}</Text>
                         )}
 
                         <VoiceControls isLeaving={isLeaving} />
@@ -107,10 +109,10 @@ export default function VoiceSession({
             {/* Keep backend Leave available even when the room cannot connect. */}
             <View style={styles.leaveSection}>
                 {leaveError !== '' && (
-                    <Text accessibilityRole="alert">{leaveError}</Text>
+                    <Text style={styles.error} accessibilityRole="alert">{leaveError}</Text>
                 )}
 
-                <Button
+                <AppButton
                     title={isLeaving ? 'Leaving...' : 'Leave session'}
                     onPress={handleLeave}
                     disabled={isLeaving}
@@ -125,30 +127,39 @@ const styles = StyleSheet.create({
     container: {
         width: '100%',
         maxWidth: 360,
-        padding: 20,
-        gap: 16,
-        marginVertical: 16,
-        borderRadius: 12,
-        backgroundColor: '#eff6ff'
+        padding: appTheme.spacing.md,
+        gap: appTheme.spacing.md,
+        marginVertical: appTheme.spacing.md,
+        borderWidth: 1,
+        borderColor: appTheme.colors.border,
+        borderRadius: appTheme.radius.panel,
+        backgroundColor: appTheme.colors.surface,
     },
     heading: {
+        fontFamily: appTheme.fontFamily,
         fontSize: 24,
         fontWeight: '700',
-        color: '#111827',
-        textAlign: 'center'
-    },
-    roomContent: {
-        gap: 16,
-    },
-    status:{
-        fontSize: 16,
-        color: '#4b5563',
+        color: appTheme.colors.text,
         textAlign: 'center',
     },
+    roomContent: {
+        gap: appTheme.spacing.md,
+    },
+    status: {
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.body,
+        color: appTheme.colors.textMuted,
+        textAlign: 'center',
+    },
+    error: {
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.caption,
+        color: appTheme.colors.error,
+    },
     leaveSection: {
-        paddingTop: 16,
-        gap: 12,
+        paddingTop: appTheme.spacing.md,
+        gap: appTheme.spacing.md,
         borderTopWidth: 1,
-        borderTopColor: '#cbd5e1',
+        borderTopColor: appTheme.colors.border,
     },
 });

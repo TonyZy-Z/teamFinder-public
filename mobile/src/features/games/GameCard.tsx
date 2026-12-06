@@ -1,5 +1,6 @@
 import type { Game } from './api';
 import { Pressable, Text, StyleSheet } from 'react-native'
+import { appTheme } from '@/constants/app-themes';
 
 type GameCardProps = {
     game: Game;
@@ -29,24 +30,36 @@ export default function GameCard({
             onPress={() => onSelect(game)}
         >
             <Text style={styles.game}>{game.name}</Text>
-            {selected && <Text>Selected</Text>}
+            {selected && 
+                <Text style={styles.selectedLabel}>
+                    Selected
+                </Text>
+            }
         </Pressable>
     );
 }
 
 const styles = StyleSheet.create({
     game: {
-        fontSize: 16,
-        color: '#111827'
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.body,
+        color: appTheme.colors.text,
     },
     option: {
-        padding: 14,
+        padding: appTheme.spacing.md,
+        gap: appTheme.spacing.xs,
         borderWidth: 1,
-        borderColor: '#d1d5db',
-        borderRadius: 8,
+        borderColor: appTheme.colors.border,
+        borderRadius: appTheme.radius.panel,
+        backgroundColor: appTheme.colors.surface,
     },
     selectedOption: {
-        borderColor: '#2563eb',
-        backgroundColor: '#dbeafe',
-    }
+        borderColor: appTheme.colors.accent,
+        backgroundColor: appTheme.colors.input,
+    },
+    selectedLabel: {
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.caption,
+        color: appTheme.colors.accent,
+    },
 });

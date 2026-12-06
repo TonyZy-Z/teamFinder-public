@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, TextInput } from 'react-native';
+import { Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useState } from 'react';
 import { login } from './api';
@@ -7,6 +7,9 @@ import { getCurrentUser } from './session'
 import { useAppDispatch } from '@/store/hooks'
 import { signedIn } from './auth-slice'
 import { Link } from 'expo-router';
+import { appTheme } from '@/constants/app-themes';
+import AppButton from '@/components/ui/AppButton';
+
 // Display Login screen
 export default function LoginScreen() {
   const dispatch = useAppDispatch();
@@ -62,7 +65,7 @@ export default function LoginScreen() {
       <TextInput
         style={styles.input}
         placeholder="Email"
-        placeholderTextColor="#6b7280"
+        placeholderTextColor={appTheme.colors.textMuted}
         accessibilityLabel="Email"
         value={email}
         onChangeText={setEmail}
@@ -76,7 +79,7 @@ export default function LoginScreen() {
       <TextInput
         style={styles.input}
         placeholder="Password"
-        placeholderTextColor="#6b7280"
+        placeholderTextColor={appTheme.colors.textMuted}
         accessibilityLabel="Password"
         value={password}
         onChangeText={setPassword}
@@ -97,19 +100,13 @@ export default function LoginScreen() {
         <Text style={styles.description}>{success}</Text>
       )}
 
-      <Pressable
-        accessibilityRole="button"
-        disabled={isSubmitting}
-        onPress={handleSignIn}
-        style={({ pressed }) => [
-          styles.button,
-          pressed && styles.buttonPressed,
-        ]}
-      >
-        <Text style={styles.buttonText}>
-          {isSubmitting ? 'Signing in...' : 'Sign in'}
-        </Text>
-      </Pressable>
+      <View style={styles.buttonContainer}>
+        <AppButton
+          title={isSubmitting ? 'Signing in...' : 'Sign in'}
+          onPress={handleSignIn}
+          disabled={isSubmitting}
+        />
+      </View>
 
       <Link href="/signup" asChild>
         <Pressable
@@ -139,18 +136,20 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 24,
-    backgroundColor: '#ffffff',
+    backgroundColor: appTheme.colors.background,
   },
   title: {
     fontSize: 32,
     fontWeight: 'bold',
-    color: '#111827',
+    fontFamily: appTheme.fontFamily,
+    color: appTheme.colors.text,
   },
   description: {
     marginTop: 12,
     fontSize: 16,
     textAlign: 'center',
-    color: '#4b5563',
+    fontFamily: appTheme.fontFamily,
+    color: appTheme.colors.textMuted,
   },
   input: {
     width: '100%',
@@ -158,37 +157,29 @@ const styles = StyleSheet.create({
     marginTop: 16,
     padding: 14,
     borderWidth: 1,
-    borderColor: '#d1d5db',
+    borderColor: appTheme.colors.border,
     borderRadius: 8,
     fontSize: 16,
-    color: '#111827'
+    fontFamily: appTheme.fontFamily,
+    color: appTheme.colors.text,
+    backgroundColor: appTheme.colors.input,
   },
   error: {
     marginTop: 12,
-    color: '#b91c1c',
+    color: appTheme.colors.error,
+    fontFamily: appTheme.fontFamily,
     textAlign: 'center',
   },
-  button: {
+  buttonContainer: {
     width: '100%',
     maxWidth: 360,
     marginTop: 20,
-    padding: 14,
-    borderRadius: 8,
-    backgroundColor: '#2563eb',
-    alignItems: 'center'
-  },
-  buttonPressed: {
-    opacity: 0.7,
-  },
-  buttonText: {
-    color: '#ffffff',
-    fontSize: 16,
-    fontWeight: '600'
-  },
+},
   signupLink: {
     marginTop: 20,
     fontSize: 16,
-    color: '#2563eb',
+    fontFamily: appTheme.fontFamily,
+    color: appTheme.colors.accent,
     textAlign: 'center',
   },
 });

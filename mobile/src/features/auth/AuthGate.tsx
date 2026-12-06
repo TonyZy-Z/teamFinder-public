@@ -1,4 +1,4 @@
-import { ActivityIndicator, Button, StyleSheet, Text } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import HomeScreen from '@/features/home/HomeScreen';
@@ -6,6 +6,9 @@ import { useAppSelector } from '@/store/hooks';
 
 import LoginScreen from './LoginScreen';
 import { useRestoreSession } from './use-restore-session';
+
+import AppButton from '@/components/ui/AppButton';
+import { appTheme } from '@/constants/app-themes';
 
 // Choose the screen using shared authentication state
 export default function AuthGate() {
@@ -17,14 +20,14 @@ export default function AuthGate() {
             <SafeAreaView style={styles.container}>
                 {error ? (
                     <>
-                        <Text style={styles.message} accessibilityRole="alert">
+                        <Text style={[styles.message, styles.error]} accessibilityRole="alert">
                             {error}
                         </Text>
-                        <Button title="Retry" onPress={retry} />
+                        <AppButton title="Retry" onPress={retry} />
                     </>
                 ) : (
                     <>
-                        <ActivityIndicator size="large" />
+                        <ActivityIndicator size="large" color={appTheme.colors.accent}/>
                         <Text style={styles.message}>Checking your session...</Text>
                     </>
                 )}
@@ -40,12 +43,17 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        padding: 24,
-        backgroundColor: "#ffffff",
+        padding: appTheme.spacing.lg,
+        backgroundColor: appTheme.colors.background,
     },
     message: {
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.body,
         marginVertical: 16,
         textAlign: 'center',
-        color: '#111827',
+        color: appTheme.colors.textMuted,
+    },
+    error: {
+        color: appTheme.colors.error,
     },
 });

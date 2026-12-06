@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, Text, Button } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { logoutSession } from '@/features/auth/session';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
@@ -18,6 +18,8 @@ import { matchmakingStateReceived } from '@/features/matchmaking/matchmaking-sli
 import MatchFound from '@/features/matchmaking/MatchFound';
 import VoiceSession from '@/features/voice/VoiceSession';
 import SearchingPanel from '@/features/matchmaking/SearchingPanel';
+import { appTheme } from '@/constants/app-themes';
+import AppButton from '@/components/ui/AppButton';
 
 export default function HomeScreen() {
     // subscribe to the current user's name in shared auth state
@@ -216,7 +218,7 @@ export default function HomeScreen() {
         <SafeAreaView style={styles.container}>
             <Text style={styles.title}>Welcome, {username ?? 'teammate'}</Text>
             <Text style={styles.description}>
-                Find your next teammate
+                Find your next teammate in ...
             </Text>
 
             <GamePicker
@@ -234,10 +236,12 @@ export default function HomeScreen() {
                     <Text style={styles.description} accessibilityRole="alert">
                         {matchmakingError}
                     </Text>
-                    <Button
-                        title="Reconnect matchmaking"
-                        onPress={retryMatchmaking}
-                    />
+                    <View style={styles.actionContainer}>
+                        <AppButton
+                            title="Reconnect matchmaking"
+                            onPress={retryMatchmaking}
+                        />
+                    </View>
                 </>
             ) : matchmaking !== null && matchmaking.status !== 'searching'? (
                 <Text style={styles.description}>
@@ -279,19 +283,21 @@ export default function HomeScreen() {
             )}
 
             {/*Allow queue entry only after status loads and a game is selected */}
-            <Button
-                title={isJoining ? 'Starting search...' : 'Start Matching'}
-                onPress={handleStartMatching}
-                disabled={
-                    !selectedGame ||
-                    isJoining ||
-                    isCanceling ||
-                    isSigningOut ||
-                    isLoadingMatchmaking ||
-                    matchmakingError !== '' ||
-                    matchmaking?.status !== 'idle'
-                }
-            />
+            <View style={styles.actionContainer}>
+                <AppButton
+                    title={isJoining ? 'Starting search...' : 'Start Matching'}
+                    onPress={handleStartMatching}
+                    disabled={
+                        !selectedGame ||
+                        isJoining ||
+                        isCanceling ||
+                        isSigningOut ||
+                        isLoadingMatchmaking ||
+                        matchmakingError !== '' ||
+                        matchmaking?.status !== 'idle'
+                    }
+                />
+            </View>
 
             {matchmaking?.status === 'searching' && (
                 <SearchingPanel
@@ -313,18 +319,19 @@ export default function HomeScreen() {
                     {error}
                 </Text>
             )}
-
-            <Button 
-                title={isSigningOut ? 'Signing out...' : 'Sign out'}
-                onPress={handleSignOut}
-                disabled={
-                    isSigningOut ||
-                    isJoining ||
-                    isCanceling ||
-                    isConfirming ||
-                    matchmaking?.status === 'ready'
-                }
-            />
+            <View style={styles.actionContainer}>
+                <AppButton 
+                    title={isSigningOut ? 'Signing out...' : 'Sign out'}
+                    onPress={handleSignOut}
+                    disabled={
+                        isSigningOut ||
+                        isJoining ||
+                        isCanceling ||
+                        isConfirming ||
+                        matchmaking?.status === 'ready'
+                    }
+                />
+            </View>
         </SafeAreaView>
     );
 }
@@ -334,17 +341,24 @@ const styles = StyleSheet.create({
         flex: 1,
         justifyContent: 'center',
         alignItems: 'center',
-        padding: 24,
-        backgroundColor: '#ffffff',
+        padding: appTheme.spacing.lg,
+        backgroundColor: appTheme.colors.background,
+    },
+    actionContainer: {
+        width: '100%',
+        maxWidth: 360,
+        marginTop: appTheme.spacing.md,
     },
     title: {
-        fontSize: 28,
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.heading,
         fontWeight: 'bold',
-        color: '#111827'
+        color: appTheme.colors.text,
     },
     description: {
+        fontFamily: appTheme.fontFamily,
         marginTop: 12,
-        fontSize: 16,
-        color: '#4b5563',
+        fontSize: appTheme.fontSize.body,
+        color: appTheme.colors.textMuted,
     },
 });

@@ -1,11 +1,14 @@
 
 import { useState } from 'react';
-import { Button, Text, View, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
 import {
     useConnectionState,
     useLocalParticipant,
 } from '@livekit/react-native';
 import { ConnectionState } from 'livekit-client';
+import AppButton from '@/components/ui/AppButton';
+import { appTheme } from '@/constants/app-themes';
+
 
 type VoiceControlsProps = {
     isLeaving: boolean;
@@ -51,10 +54,10 @@ export default function VoiceControls({
             </Text>
 
             {error !== '' && (
-                <Text accessibilityRole="alert">{error}</Text>
+                <Text style={styles.error} accessibilityRole="alert">{error}</Text>
             )}
 
-            <Button
+            <AppButton
                 title={
                     isUpdatingMicrophone
                         ? 'Updating microphone...'
@@ -75,15 +78,21 @@ export default function VoiceControls({
 
 const styles = StyleSheet.create({
     container: {
-        padding: 16,
-        gap: 12,
-        borderRadius: 8,
-        backgroundColor: '#ffffff',
+        padding: appTheme.spacing.md,
+        gap: appTheme.spacing.md,
+        borderRadius: appTheme.radius.input,
+        backgroundColor: appTheme.colors.input,
     },
     status: {
-        fontSize: 16,
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.body,
         fontWeight: '600',
         textAlign: 'center',
-        color: '#111827'
+        color: appTheme.colors.text,
+    },
+    error: {
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.caption,
+        color: appTheme.colors.error,
     },
 });

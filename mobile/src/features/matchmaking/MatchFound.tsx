@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react';
-import { Button, Text, View, StyleSheet } from 'react-native';
+import { Text, View, StyleSheet } from 'react-native';
+import AppButton from '@/components/ui/AppButton';
+import { appTheme } from '@/constants/app-themes';
 
 type MatchFoundProps = {
     deadline: number;
@@ -46,14 +48,14 @@ export default function MatchFound({
             </Text>
 
             {secondsRemaining === 0 && (
-                <Text>Waiting for the backend to update the match...</Text>
+                <Text style={styles.instruction}>Waiting for the backend to update the match...</Text>
             )}
 
             {error !== '' &&(
-                <Text accessibilityRole="alert">{error}</Text>
+                <Text style={styles.error} accessibilityRole="alert">{error}</Text>
             )}
             {!hasConfirmed && (
-                <Button
+                <AppButton
                     title={
                         isConfirming ? 'Joining...' : 'Join'
                     }
@@ -71,30 +73,40 @@ export default function MatchFound({
 
 const styles = StyleSheet.create({
     heading: {
+        fontFamily: appTheme.fontFamily,
         fontSize: 24,
         fontWeight: '700',
-        color: '#111827',
+        color: appTheme.colors.text,
         textAlign: 'center',
     },
     container: {
         width: '100%',
         maxWidth: 360,
-        padding: 20,
-        gap: 12,
-        marginVertical: 16,
-        borderRadius: 12,
-        backgroundColor: '#f0fdf4',
-        alignItems:'center',
+        padding: appTheme.spacing.md,
+        gap: appTheme.spacing.md,
+        marginVertical: appTheme.spacing.md,
+        borderWidth: 1,
+        borderColor: appTheme.colors.border,
+        borderRadius: appTheme.radius.panel,
+        backgroundColor: appTheme.colors.surface,
     },
     countdown: {
+        fontFamily: appTheme.fontFamily,
         fontSize: 40,
         fontWeight: '700',
-        color: '#166534',
+        color: appTheme.colors.accent,
         textAlign: 'center',
     },
     instruction: {
-        fontSize: 14,
-        color: '#4b5563',
-        textAlign: 'center'
-    }
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.caption,
+        color: appTheme.colors.textMuted,
+        textAlign: 'center',
+    },
+    error: {
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.caption,
+        color: appTheme.colors.error,
+        textAlign: 'center',
+    },
 });

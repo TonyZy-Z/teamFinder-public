@@ -7,6 +7,7 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { queryClient } from '@/lib/query-client';
 import { AnimatedSplashOverlay } from '@/components/animated-icon';
 import { registerGlobals } from '@livekit/react-native'
+import { appTheme } from '@/constants/app-themes';
 
 // Make native WebRTC capailities avaliable to LiveKit's javascript code
 registerGlobals();
@@ -20,7 +21,22 @@ export default function TabLayout() {
       <QueryClientProvider client={queryClient}>
         <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
           <AnimatedSplashOverlay />
-          <Stack>
+          <Stack
+            screenOptions={{
+              headerStyle: {
+                backgroundColor: appTheme.colors.background,
+              },
+              headerTintColor:appTheme.colors.accent,
+              headerTitleStyle: {
+                fontFamily: appTheme.fontFamily,
+                color: appTheme.colors.text
+              },
+              contentStyle: {
+                backgroundColor: appTheme.colors.background
+              },
+              headerBackTitle: 'Back',
+            }}
+          >
             <Stack.Screen
               name="(tabs)"
               options={{ headerShown: false}}

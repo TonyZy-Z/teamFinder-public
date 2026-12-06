@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Button, StyleSheet, Text, TextInput } from 'react-native';
+import { StyleSheet, Text, TextInput } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { router } from 'expo-router';
 import { 
@@ -7,6 +7,9 @@ import {
     verifyPasswordResetCode,
     completePasswordReset,
 } from './api';
+import AppButton from '@/components/ui/AppButton';
+import { appTheme } from '@/constants/app-themes';
+
 
 export default function PasswordResetScreen() {
     const [email, setEmail] = useState('');
@@ -127,9 +130,9 @@ export default function PasswordResetScreen() {
         return (
             <SafeAreaView style={styles.container}>
                 <Text style={styles.title}>Password updated</Text>
-                <Text>You can now sign in with your new password.</Text>
+                <Text style={styles.description}>You can now sign in with your new password.</Text>
 
-                <Button
+                <AppButton
                     title="Back to sign in"
                     onPress={() => router.dismissTo('/')}
                 />
@@ -144,12 +147,13 @@ export default function PasswordResetScreen() {
 
             {challengeId === null ? (
                 <>
-                    <Text>Enter your account email to request a reset code.</Text>
+                    <Text style={styles.description}>Enter your account email to request a reset code.</Text>
 
                     <TextInput
                         style={styles.input}
                         accessibilityLabel="Email address"
                         placeholder="Email address"
+                        placeholderTextColor={appTheme.colors.textMuted}
                         value={email}
                         onChangeText={setEmail}
                         autoCapitalize="none"
@@ -159,22 +163,22 @@ export default function PasswordResetScreen() {
                     />
                 </>
             ) : (
-                <Text>Resetting password for {email.trim()}</Text>
+                <Text style={styles.description}>Resetting password for {email.trim()}</Text>
             )}
 
             {error !== '' && (
-                <Text accessibilityRole="alert">{error}</Text>
+                <Text accessibilityRole="alert" style={styles.error}>{error}</Text>
             )}
 
             {challengeId === null ? (
-                <Button
+                <AppButton
                     title={isSubmitting ? 'Sending code...' : 'Send reset code'}
                     onPress={handleRequestCode}
                     disabled={isSubmitting}
                 />
             ) : resetToken === null ? (
                 <>
-                    <Text>
+                    <Text style={styles.description}>
                         If an account exists for this email, a reset code will be sent.
                     </Text>
 
@@ -182,6 +186,7 @@ export default function PasswordResetScreen() {
                         style={styles.input}
                         accessibilityLabel="Reset code"
                         placeholder="Six-digit code"
+                        placeholderTextColor={appTheme.colors.textMuted}
                         value={code}
                         onChangeText={setCode}
                         keyboardType="number-pad"
@@ -191,7 +196,7 @@ export default function PasswordResetScreen() {
                         editable={!isSubmitting}
                     />
 
-                    <Button
+                    <AppButton
                         title={isSubmitting ? 'Verifying...' : 'Verify code'}
                         onPress={handleVerifyCode}
                         disabled={isSubmitting}
@@ -199,11 +204,12 @@ export default function PasswordResetScreen() {
                 </>
             ) : (
                 <>
-                    <Text>Choose a new password with 8-14 characters</Text>
+                    <Text style={styles.description}>Choose a new password with 8-14 characters</Text>
                     <TextInput
                         style={styles.input}
                         accessibilityLabel="New password"
                         placeholder="New password"
+                        placeholderTextColor={appTheme.colors.textMuted}
                         value={newPassword}
                         onChangeText={setNewPassword}
                         secureTextEntry
@@ -216,6 +222,7 @@ export default function PasswordResetScreen() {
                         style={styles.input}
                         accessibilityLabel="Confirm new password"
                         placeholder="Confirm new password"
+                        placeholderTextColor={appTheme.colors.textMuted}
                         value={confirmPassword}
                         onChangeText={setConfirmPassword}
                         secureTextEntry
@@ -224,7 +231,7 @@ export default function PasswordResetScreen() {
                         editable={!isSubmitting}
                     />
 
-                    <Button
+                    <AppButton
                         title={isSubmitting ? 'Updating password...' : 'Update password'}
                         onPress={handleCompleteReset}
                         disabled={isSubmitting}
@@ -240,22 +247,36 @@ export default function PasswordResetScreen() {
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        padding: 52,
+        paddingHorizontal: appTheme.spacing.lg,
+        justifyContent:'center',
+        paddingBottom: appTheme.spacing.lg,
         gap: 16,
-        backgroundColor: '#ffffff',
     },
     title: {
         fontSize: 28,
         fontWeight: '600',
-        color: '#111827',
+        color: appTheme.colors.text,
+        fontFamily: appTheme.fontFamily,
     },
     input: {
+        fontFamily: appTheme.fontFamily,
         borderWidth: 1,
-        borderColor: '#9ca3af',
+        borderColor: appTheme.colors.border,
         borderRadius: 8,
         padding: 14,
-        color: '#111827',
-        backgroundColor: '#ffffff',
+        color: appTheme.colors.text,
+        backgroundColor: appTheme.colors.input,
+    },
+    description: {
+        color: appTheme.colors.textMuted,
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.body,
+        lineHeight: 24,
+    },
+    error: {
+        color: appTheme.colors.error,
+        fontFamily: appTheme.fontFamily,
+        fontSize: appTheme.fontSize.caption,
     },
 });
 
